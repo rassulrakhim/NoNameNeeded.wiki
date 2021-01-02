@@ -1,3 +1,5 @@
+# Ansible
+
 Ansible is an automation language and engine to describe and run IT application infrastructure in Ansible Playbooks.
 
 It doesn't need an agent or special software on the server, as it can use ssh.
@@ -148,7 +150,7 @@ Handlers are run once at the end of plays.
 
 Kolla provides Docker Containers and Ansible Playbooks to deploy OpenStack.
 
-Install this on the **your** machine, not on the open stack servers. Also see here: [Kolla-Ansible Doc](https://docs.openstack.org/kolla-ansible/latest/user/quickstart.html). The following is the setup for ubuntu.
+Install this on the **your** machine, not on the open stack servers. See here: [Kolla-Ansible Doc](https://docs.openstack.org/kolla-ansible/latest/user/quickstart.html). 
 
 The inventory file defines the available nodes. The globals.yml file is the main configuration file for kolla-ansible. Here are the images defined, that will be used for the deployment.
 
