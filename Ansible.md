@@ -115,33 +115,33 @@ Handlers are run once at the end of plays.
 ---
 # The play
 - name: install and start apache
-	# inventory group
-	hosts: web
-	# use this user for remote connections
-	remote_user: justin
-	# use this to escalate privileges
-	become_method: sudo
-	become_user: root
-	vars:
-		http_port: 80
-		max_clients: 200
+    # inventory group
+    hosts: web
+    # use this user for remote connections
+    remote_user: justin
+    # use this to escalate privileges
+    become_method: sudo
+    become_user: root
+    vars:
+        http_port: 80
+        max_clients: 200
 
-	# each task has a name, followed by a module
-	tasks:
-		- name: install httpd
-			# module
-			yum: name=httpd state=latest
-		- name: write apache config file
-			template: src=srv/httpd.j2 dest=/etc/httpd.conf
-			# add a handler, restart the server once all plays have completed
-			notify:
-				- restart apache
-		- name: start httpd
-			service: name=httpd state=running
+    # each task has a name, followed by a module
+    tasks:
+        - name: install httpd
+            # module
+            yum: name=httpd state=latest
+        - name: write apache config file
+            template: src=srv/httpd.j2 dest=/etc/httpd.conf
+            # add a handler, restart the server once all plays have completed
+            notify:
+                - restart apache
+        - name: start httpd
+            service: name=httpd state=running
 
-	handlers:
-		- name: restart apache
-			service: name=httpd state=restarted
+    handlers:
+        - name: restart apache
+            service: name=httpd state=restarted
 ```
 
 # Kolla-Ansible Setup
