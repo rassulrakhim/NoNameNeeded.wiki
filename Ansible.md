@@ -1,5 +1,3 @@
-# Ansible
-
 Ansible is an automation language and engine to describe and run IT application infrastructure in Ansible Playbooks.
 
 It doesn't need an agent or special software on the server, as it can use ssh.
