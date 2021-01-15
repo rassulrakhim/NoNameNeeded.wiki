@@ -123,7 +123,7 @@ Das Deployment sich stellt aktuell noch einen Fehler in __TASK [mariadb _ Check 
 >     
 >     ..ignoring
 
-
+<del>
 Deployment hängt aktuell noch auf bei __ASK [service-ks-register : neutron | Creating services]__
 
 >     ASK [service-ks-register : neutron | Creating services] ********************************************************************************************************************************
@@ -151,10 +151,9 @@ Wie gewohnt in Deployment-Node ssh-en und altes Deployment entfernen:
     $ kolla-ansible destroy -i ./multinode --yes-i-really-really-mean-it
 
 -> nächster Deployment-Versuch möglich
+</del>
 
-__Fortsetzung:__
-
-Um das Verbindungsproblem zu beheben kann man in /etc/network/interfaces __br-ex__ ergänzen und anp2s0 darauf anpassen. 
+Um das Verbindungsproblem zu beheben kann man in /etc/network/interfaces __br-ex__ ergänzen und enp2s0 daran anpassen (angelehnt an [hier](https://docs.openstack.org/newton/admin-guide/networking-config-agents.html))
 
     #loopback
     auto lo
