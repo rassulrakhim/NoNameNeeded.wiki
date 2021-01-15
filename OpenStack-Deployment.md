@@ -151,3 +151,155 @@ Wie gewohnt in Deployment-Node ssh-en und altes Deployment entfernen:
     $ kolla-ansible destroy -i ./multinode --yes-i-really-really-mean-it
 
 -> nächster Deployment-Versuch möglich
+
+__Fortsetzung:__
+
+Um das Verbindungsproblem zu beheben kann man in /etc/network/interfaces __br-ex__ ergänzen und anp2s0 darauf anpassen. 
+
+    #loopback
+    auto lo
+    iface lo inet loopback
+    
+    ## External bridge
+    auto br-ex
+    iface br-ex inet dhcp
+     
+    #External network interface: enp2s0
+    auto enp2s0
+    #allow-hotplug enp2s0
+    iface enp2s0 inet manual
+    up ifconfig $IFACE 0.0.0.0 up
+    up ip link set $IFACE promisc on
+    down ip link set $IFACE promisc off
+    down ifconfig $IFACE down
+    
+    #eno1
+    auto eno1
+    iface eno1 inet static
+    address 10.0.42.200
+    netmask 255.255.255.0
+
+
+Dadurch die Änderungen kommt es nach der Konfiguration von OVS nicht mehr zu Verbindungsprobleme.
+Jetzt bricht das Deployment jedoch leider bei dem Task:
+
+    TASK [neutron : Running Neutron bootstrap container] ************************************************
+    task path: /home/lyd/Dokumente/Studium/VSPrak/OS_DEPLOYMENT/OSdeployment/share/kolla-ansible/ansible/roles/neutron/tasks/bootstrap_service.yml:2
+    <wally200.cit.tu-berlin.de> ESTABLISH SSH CONNECTION FOR USER: lisa
+    <wally200.cit.tu-berlin.de> SSH: EXEC ssh -vvv -C -o ControlMaster=auto -o ControlPersist=60s -o StrictHostKeyChecking=no -o 'IdentityFile="/home/lyd/.ssh/lyd"' -o KbdInteractiveAuthentication=no -o PreferredAuthentications=gssapi-with-mic,gssapi-keyex,hostbased,publickey -o PasswordAuthentication=no -o 'User="lisa"' -o ConnectTimeout=10 -o ControlPath=/home/lyd/.ansible/cp/7f39d11025 wally200.cit.tu-berlin.de '/bin/sh -c '"'"'echo ~lisa && sleep 0'"'"''
+    <wally200.cit.tu-berlin.de> (0, b'/home/lisa\n', b'OpenSSH_8.2p1 Ubuntu-4ubuntu0.1, OpenSSL 1.1.1f  31 Mar 2020\r\ndebug1: Reading configuration data /etc/ssh/ssh_config\r\ndebug1: /etc/ssh/ssh_config line 19: include /etc/ssh/ssh_config.d/*.conf matched no files\r\ndebug1: /etc/ssh/ssh_config line 21: Applying options for *\r\ndebug1: auto-mux: Trying existing master\r\ndebug2: fd 3 setting O_NONBLOCK\r\ndebug2: mux_client_hello_exchange: master version 4\r\ndebug3: mux_client_forwards: request forwardings: 0 local, 0 remote\r\ndebug3: mux_client_request_session: entering\r\ndebug3: mux_client_request_alive: entering\r\ndebug3: mux_client_request_alive: done pid = 45857\r\ndebug3: mux_client_request_session: session request sent\r\ndebug3: mux_client_read_packet: read header failed: Broken pipe\r\ndebug2: Received exit status from master 0\r\n')
+    <wally200.cit.tu-berlin.de> ESTABLISH SSH CONNECTION FOR USER: lisa
+    <wally200.cit.tu-berlin.de> SSH: EXEC ssh -vvv -C -o ControlMaster=auto -o ControlPersist=60s -o StrictHostKeyChecking=no -o 'IdentityFile="/home/lyd/.ssh/lyd"' -o KbdInteractiveAuthentication=no -o PreferredAuthentications=gssapi-with-mic,gssapi-keyex,hostbased,publickey -o PasswordAuthentication=no -o 'User="lisa"' -o ConnectTimeout=10 -o ControlPath=/home/lyd/.ansible/cp/7f39d11025 wally200.cit.tu-berlin.de '/bin/sh -c '"'"'( umask 77 && mkdir -p "` echo /home/lisa/.ansible/tmp `"&& mkdir "` echo /home/lisa/.ansible/tmp/ansible-tmp-1610636526.917934-45879-49576481350084 `" && echo ansible-tmp-1610636526.917934-45879-49576481350084="` echo /home/lisa/.ansible/tmp/ansible-tmp-1610636526.917934-45879-49576481350084 `" ) && sleep 0'"'"''
+    <wally200.cit.tu-berlin.de> (0, b'ansible-tmp-1610636526.917934-45879-49576481350084=/home/lisa/.ansible/tmp/ansible-tmp-1610636526.917934-45879-49576481350084\n', b'OpenSSH_8.2p1 Ubuntu-4ubuntu0.1, OpenSSL 1.1.1f  31 Mar 2020\r\ndebug1: Reading configuration data /etc/ssh/ssh_config\r\ndebug1: /etc/ssh/ssh_config line 19: include /etc/ssh/ssh_config.d/*.conf matched no files\r\ndebug1: /etc/ssh/ssh_config line 21: Applying options for *\r\ndebug1: auto-mux: Trying existing master\r\ndebug2: fd 3 setting O_NONBLOCK\r\ndebug2: mux_client_hello_exchange: master version 4\r\ndebug3: mux_client_forwards: request forwardings: 0 local, 0 remote\r\ndebug3: mux_client_request_session: entering\r\ndebug3: mux_client_request_alive: entering\r\ndebug3: mux_client_request_alive: done pid = 45857\r\ndebug3: mux_client_request_session: session request sent\r\ndebug3: mux_client_read_packet: read header failed: Broken pipe\r\ndebug2: Received exit status from master 0\r\n')
+    Using module file /home/lyd/Dokumente/Studium/VSPrak/OS_DEPLOYMENT/OSdeployment/share/kolla-ansible/ansible/library/kolla_docker.py
+    <wally200.cit.tu-berlin.de> PUT /home/lyd/.ansible/tmp/ansible-local-39140mbirxp7h/tmp8nfu9ydc TO /home/lisa/.ansible/tmp/ansible-tmp-1610636526.917934-45879-49576481350084/AnsiballZ_kolla_docker.py
+    <wally200.cit.tu-berlin.de> SSH: EXEC sftp -b - -vvv -C -o ControlMaster=auto -o ControlPersist=60s -o StrictHostKeyChecking=no -o 'IdentityFile="/home/lyd/.ssh/lyd"' -o KbdInteractiveAuthentication=no -o PreferredAuthentications=gssapi-with-mic,gssapi-keyex,hostbased,publickey -o PasswordAuthentication=no -o 'User="lisa"' -o ConnectTimeout=10 -o ControlPath=/home/lyd/.ansible/cp/7f39d11025 '[wally200.cit.tu-berlin.de]'
+    <wally200.cit.tu-berlin.de> (0, b'sftp> put /home/lyd/.ansible/tmp/ansible-local-39140mbirxp7h/tmp8nfu9ydc /home/lisa/.ansible/tmp/ansible-tmp-1610636526.917934-45879-49576481350084/AnsiballZ_kolla_docker.py\n', b'OpenSSH_8.2p1 Ubuntu-4ubuntu0.1, OpenSSL 1.1.1f  31 Mar 2020\r\ndebug1: Reading configuration data /etc/ssh/ssh_config\r\ndebug1: /etc/ssh/ssh_config line 19: include /etc/ssh/ssh_config.d/*.conf matched no files\r\ndebug1: /etc/ssh/ssh_config line 21: Applying options for *\r\ndebug1: auto-mux: Trying existing master\r\ndebug2: fd 3 setting O_NONBLOCK\r\ndebug2: mux_client_hello_exchange: master version 4\r\ndebug3: mux_client_forwards: request forwardings: 0 local, 0 remote\r\ndebug3: mux_client_request_session: entering\r\ndebug3: mux_client_request_alive: entering\r\ndebug3: mux_client_request_alive: done pid = 45857\r\ndebug3: mux_client_request_session: session request sent\r\ndebug2: Remote version: 3\r\ndebug2: Server supports extension "posix-rename@openssh.com" revision 1\r\ndebug2: Server supports extension "statvfs@openssh.com" revision 2\r\ndebug2: Server supports extension "fstatvfs@openssh.com" revision 2\r\ndebug2: Server supports extension "hardlink@openssh.com" revision 1\r\ndebug2: Server supports extension "fsync@openssh.com" revision 1\r\ndebug3: Sent message fd 3 T:16 I:1\r\ndebug3: SSH_FXP_REALPATH . -> /home/lisa size 0\r\ndebug3: Looking up /home/lyd/.ansible/tmp/ansible-local-39140mbirxp7h/tmp8nfu9ydc\r\ndebug3: Sent message fd 3 T:17 I:2\r\ndebug3: Received stat reply T:101 I:2\r\ndebug1: Couldn\'t stat remote file: No such file or directory\r\ndebug3: Sent message SSH2_FXP_OPEN I:3 P:/home/lisa/.ansible/tmp/ansible-tmp-1610636526.917934-45879-49576481350084/AnsiballZ_kolla_docker.py\r\ndebug3: Sent message SSH2_FXP_WRITE I:4 O:0 S:32768\r\ndebug3: SSH2_FXP_STATUS 0\r\ndebug3: In write loop, ack for 4 32768 bytes at 0\r\ndebug3: Sent message SSH2_FXP_WRITE I:5 O:32768 S:32768\r\ndebug3: Sent message SSH2_FXP_WRITE I:6 O:65536 S:32768\r\ndebug3: Sent message SSH2_FXP_WRITE I:7 O:98304 S:26643\r\ndebug3: SSH2_FXP_STATUS 0\r\ndebug3: In write loop, ack for 5 32768 bytes at 32768\r\ndebug3: SSH2_FXP_STATUS 0\r\ndebug3: In write loop, ack for 6 32768 bytes at 65536\r\ndebug3: SSH2_FXP_STATUS 0\r\ndebug3: In write loop, ack for 7 26643 bytes at 98304\r\ndebug3: Sent message SSH2_FXP_CLOSE I:4\r\ndebug3: SSH2_FXP_STATUS 0\r\ndebug3: mux_client_read_packet: read header failed: Broken pipe\r\ndebug2: Received exit status from master 0\r\n')
+    <wally200.cit.tu-berlin.de> ESTABLISH SSH CONNECTION FOR USER: lisa
+    <wally200.cit.tu-berlin.de> SSH: EXEC ssh -vvv -C -o ControlMaster=auto -o ControlPersist=60s -o StrictHostKeyChecking=no -o 'IdentityFile="/home/lyd/.ssh/lyd"' -o KbdInteractiveAuthentication=no -o PreferredAuthentications=gssapi-with-mic,gssapi-keyex,hostbased,publickey -o PasswordAuthentication=no -o 'User="lisa"' -o ConnectTimeout=10 -o ControlPath=/home/lyd/.ansible/cp/7f39d11025 wally200.cit.tu-berlin.de '/bin/sh -c '"'"'chmod u+x /home/lisa/.ansible/tmp/ansible-tmp-1610636526.917934-45879-49576481350084/ /home/lisa/.ansible/tmp/ansible-tmp-1610636526.917934-45879-49576481350084/AnsiballZ_kolla_docker.py && sleep 0'"'"''
+    <wally200.cit.tu-berlin.de> (0, b'', b'OpenSSH_8.2p1 Ubuntu-4ubuntu0.1, OpenSSL 1.1.1f  31 Mar 2020\r\ndebug1: Reading configuration data /etc/ssh/ssh_config\r\ndebug1: /etc/ssh/ssh_config line 19: include /etc/ssh/ssh_config.d/*.conf matched no files\r\ndebug1: /etc/ssh/ssh_config line 21: Applying options for *\r\ndebug1: auto-mux: Trying existing master\r\ndebug2: fd 3 setting O_NONBLOCK\r\ndebug2: mux_client_hello_exchange: master version 4\r\ndebug3: mux_client_forwards: request forwardings: 0 local, 0 remote\r\ndebug3: mux_client_request_session: entering\r\ndebug3: mux_client_request_alive: entering\r\ndebug3: mux_client_request_alive: done pid = 45857\r\ndebug3: mux_client_request_session: session request sent\r\ndebug3: mux_client_read_packet: read header failed: Broken pipe\r\ndebug2: Received exit status from master 0\r\n')
+    <wally200.cit.tu-berlin.de> ESTABLISH SSH CONNECTION FOR USER: lisa
+    <wally200.cit.tu-berlin.de> SSH: EXEC ssh -vvv -C -o ControlMaster=auto -o ControlPersist=60s -o StrictHostKeyChecking=no -o 'IdentityFile="/home/lyd/.ssh/lyd"' -o KbdInteractiveAuthentication=no -o PreferredAuthentications=gssapi-with-mic,gssapi-keyex,hostbased,publickey -o PasswordAuthentication=no -o 'User="lisa"' -o ConnectTimeout=10 -o ControlPath=/home/lyd/.ansible/cp/7f39d11025 -tt wally200.cit.tu-berlin.de '/bin/sh -c '"'"'sudo -H -S -n  -u root /bin/sh -c '"'"'"'"'"'"'"'"'echo BECOME-SUCCESS-ecpgafoklnicicyikdrtpwekcqubbmaq ; /usr/bin/python3 /home/lisa/.ansible/tmp/ansible-tmp-1610636526.917934-45879-49576481350084/AnsiballZ_kolla_docker.py'"'"'"'"'"'"'"'"' && sleep 0'"'"''
+    Escalation succeeded
+    <wally200.cit.tu-berlin.de> (1, b'\r\n{"changed": true, "msg": "Container exited with non-zero return code 2", "rc": 2, "stdout": "", "stderr": "+ sudo -E kolla_set_configs\\nINFO:__main__:Loading config file at /var/lib/kolla/config_files/config.json\\nERROR:__main__:Unexpected error:\\nTraceback (most recent call last):\\n  File \\"/usr/local/bin/kolla_set_configs\\", line 421, in main\\n    config = load_config()\\n  File \\"/usr/local/bin/kolla_set_configs\\", line 303, in load_config\\n    config = load_from_file()\\n  File \\"/usr/local/bin/kolla_set_configs\\", line 291, in load_from_file\\n    with open(config_file) as f:\\nFileNotFoundError: [Errno 2] No such file or directory: \'/var/lib/kolla/config_files/config.json\'\\n", "failed": true, "invocation": {"module_args": {"auth_email": null, "auth_password": null, "auth_registry": null, "auth_username": null, "environment": {"KOLLA_CONFIG_STRATEGY": "COPY_ALWAYS", "KOLLA_BOOTSTRAP": null, "NEUTRON_BOOTSTRAP_SERVICES": "", "KOLLA_SERVICE_NAME": "bootstrap-neutron"}, "restart_policy": "no", "restart_retries": 10, "graceful_timeout": 10, "client_timeout": 120, "action": "start_container", "detach": false, "image": "kolla/ubuntu-binary-neutron-server:victoria", "labels": {"BOOTSTRAP": null}, "name": "bootstrap_neutron", "volumes": ["/etc/kolla/neutron-server/:/var/lib/kolla/config_files/:ro", "/etc/localtime:/etc/localtime:ro", "/etc/timezone:/etc/timezone:ro", "kolla_logs:/var/log/kolla/", ""], "api_version": "auto", "cap_add": [], "security_opt": [], "privileged": false, "remove_on_exit": true, "state": "running", "tls_verify": false, "dimensions": {}, "tty": false, "ignore_missing": false, "command": null, "healthcheck": null, "tls_cert": null, "tls_key": null, "tls_cacert": null, "volumes_from": null}}, "warnings": ["The value False (type bool) in a string field was converted to \'False\' (type string). If this does not look like what you expect, quote the entire value to ensure it does not change."]}\r\n', b'OpenSSH_8.2p1 Ubuntu-4ubuntu0.1, OpenSSL 1.1.1f  31 Mar 2020\r\ndebug1: Reading configuration data /etc/ssh/ssh_config\r\ndebug1: /etc/ssh/ssh_config line 19: include /etc/ssh/ssh_config.d/*.conf matched no files\r\ndebug1: /etc/ssh/ssh_config line 21: Applying options for *\r\ndebug1: auto-mux: Trying existing master\r\ndebug2: fd 3 setting O_NONBLOCK\r\ndebug2: mux_client_hello_exchange: master version 4\r\ndebug3: mux_client_forwards: request forwardings: 0 local, 0 remote\r\ndebug3: mux_client_request_session: entering\r\ndebug3: mux_client_request_alive: entering\r\ndebug3: mux_client_request_alive: done pid = 45857\r\ndebug3: mux_client_request_session: session request sent\r\ndebug3: mux_client_read_packet: read header failed: Broken pipe\r\ndebug2: Received exit status from master 1\r\nShared connection to wally200.cit.tu-berlin.de closed.\r\n')
+    <wally200.cit.tu-berlin.de> Failed to connect to the host via ssh: OpenSSH_8.2p1 Ubuntu-4ubuntu0.1, OpenSSL 1.1.1f  31 Mar 2020
+    debug1: Reading configuration data /etc/ssh/ssh_config
+    debug1: /etc/ssh/ssh_config line 19: include /etc/ssh/ssh_config.d/*.conf matched no files
+    debug1: /etc/ssh/ssh_config line 21: Applying options for *
+    debug1: auto-mux: Trying existing master
+    debug2: fd 3 setting O_NONBLOCK
+    debug2: mux_client_hello_exchange: master version 4
+    debug3: mux_client_forwards: request forwardings: 0 local, 0 remote
+    debug3: mux_client_request_session: entering
+    debug3: mux_client_request_alive: entering
+    debug3: mux_client_request_alive: done pid = 45857
+    debug3: mux_client_request_session: session request sent
+    debug3: mux_client_read_packet: read header failed: Broken pipe
+    debug2: Received exit status from master 1
+    Shared connection to wally200.cit.tu-berlin.de closed.
+    <wally200.cit.tu-berlin.de> ESTABLISH SSH CONNECTION FOR USER: lisa
+    <wally200.cit.tu-berlin.de> SSH: EXEC ssh -vvv -C -o ControlMaster=auto -o ControlPersist=60s -o StrictHostKeyChecking=no -o 'IdentityFile="/home/lyd/.ssh/lyd"' -o KbdInteractiveAuthentication=no -o PreferredAuthentications=gssapi-with-mic,gssapi-keyex,hostbased,publickey -o PasswordAuthentication=no -o 'User="lisa"' -o ConnectTimeout=10 -o ControlPath=/home/lyd/.ansible/cp/7f39d11025 wally200.cit.tu-berlin.de '/bin/sh -c '"'"'rm -f -r /home/lisa/.ansible/tmp/ansible-tmp-1610636526.917934-45879-49576481350084/ > /dev/null 2>&1 && sleep 0'"'"''
+    <wally200.cit.tu-berlin.de> (0, b'', b'OpenSSH_8.2p1 Ubuntu-4ubuntu0.1, OpenSSL 1.1.1f  31 Mar 2020\r\ndebug1: Reading configuration data /etc/ssh/ssh_config\r\ndebug1: /etc/ssh/ssh_config line 19: include /etc/ssh/ssh_config.d/*.conf matched no files\r\ndebug1: /etc/ssh/ssh_config line 21: Applying options for *\r\ndebug1: auto-mux: Trying existing master\r\ndebug2: fd 3 setting O_NONBLOCK\r\ndebug2: mux_client_hello_exchange: master version 4\r\ndebug3: mux_client_forwards: request forwardings: 0 local, 0 remote\r\ndebug3: mux_client_request_session: entering\r\ndebug3: mux_client_request_alive: entering\r\ndebug3: mux_client_request_alive: done pid = 45857\r\ndebug3: mux_client_request_session: session request sent\r\ndebug3: mux_client_read_packet: read header failed: Broken pipe\r\ndebug2: Received exit status from master 0\r\n')
+    fatal: [wally198.cit.tu-berlin.de -> wally200.cit.tu-berlin.de]: FAILED! => {
+        "changed": true,
+        "invocation": {
+    	"module_args": {
+    	    "action": "start_container",
+    	    "api_version": "auto",
+    	    "auth_email": null,
+    	    "auth_password": null,
+    	    "auth_registry": null,
+    	    "auth_username": null,
+    	    "cap_add": [],
+    	    "client_timeout": 120,
+    	    "command": null,
+    	    "detach": false,
+    	    "dimensions": {},
+    	    "environment": {
+    		"KOLLA_BOOTSTRAP": null,
+    		"KOLLA_CONFIG_STRATEGY": "COPY_ALWAYS",
+    		"KOLLA_SERVICE_NAME": "bootstrap-neutron",
+    		"NEUTRON_BOOTSTRAP_SERVICES": ""
+    	    },
+    	    "graceful_timeout": 10,
+    	    "healthcheck": null,
+    	    "ignore_missing": false,
+    	    "image": "kolla/ubuntu-binary-neutron-server:victoria",
+    	    "labels": {
+    		"BOOTSTRAP": null
+    	    },
+    	    "name": "bootstrap_neutron",
+    	    "privileged": false,
+    	    "remove_on_exit": true,
+    	    "restart_policy": "no",
+    	    "restart_retries": 10,
+    	    "security_opt": [],
+    	    "state": "running",
+    	    "tls_cacert": null,
+    	    "tls_cert": null,
+    	    "tls_key": null,
+    	    "tls_verify": false,
+    	    "tty": false,
+    	    "volumes": [
+    		"/etc/kolla/neutron-server/:/var/lib/kolla/config_files/:ro",
+    		"/etc/localtime:/etc/localtime:ro",
+    		"/etc/timezone:/etc/timezone:ro",
+    		"kolla_logs:/var/log/kolla/",
+    		""
+    	    ],
+    	    "volumes_from": null
+    	}
+        },
+        "msg": "Container exited with non-zero return code 2",
+        "rc": 2,
+        "stderr": "+ sudo -E kolla_set_configs\nINFO:__main__:Loading config file at /var/lib/kolla/config_files/config.json\nERROR:__main__:Unexpected error:\nTraceback (most recent call last):\n  File \"/usr/local/bin/kolla_set_configs\", line 421, in main\n    config = load_config()\n  File \"/usr/local/bin/kolla_set_configs\", line 303, in load_config\n    config = load_from_file()\n  File \"/usr/local/bin/kolla_set_configs\", line 291, in load_from_file\n    with open(config_file) as f:\nFileNotFoundError: [Errno 2] No such file or directory: '/var/lib/kolla/config_files/config.json'\n",
+        "stderr_lines": [
+    	"+ sudo -E kolla_set_configs",
+    	"INFO:__main__:Loading config file at /var/lib/kolla/config_files/config.json",
+    	"ERROR:__main__:Unexpected error:",
+    	"Traceback (most recent call last):",
+    	"  File \"/usr/local/bin/kolla_set_configs\", line 421, in main",
+    	"    config = load_config()",
+    	"  File \"/usr/local/bin/kolla_set_configs\", line 303, in load_config",
+    	"    config = load_from_file()",
+    	"  File \"/usr/local/bin/kolla_set_configs\", line 291, in load_from_file",
+    	"    with open(config_file) as f:",
+    	"FileNotFoundError: [Errno 2] No such file or directory: '/var/lib/kolla/config_files/config.json'"
+        ],
+        "stdout": "",
+        "stdout_lines": []
+    }
+   
+Nach diesem Fehler können die Änderungen ganz einfach rückgängig gemacht werden durch
+
+    $ kolla-ansible destroy -i ./multinode --yes-i-really-really-mean-it
+
+Ein nächster Deploymentversuch ist dann direkt wieder möglich.
+
+__Lösungsansätze:__
+
+* Andere Kolla-Version nutzen
+    * 10.2.0 läuft bei mir nicht (keine Kompatibilität mit focal fossa) und hängt sich am Anfang des Deployments auf
+    * 9.3 wirft einen anderen Fehler vorher, der den Deploymentprozess jedoch nicht zum Abbruch bringt und bricht dann mit dem selben Fehler ab
+* neutron-Role kontrollieren --> noch nichts gefunden, was den Fehler hätte auslösen können
+* inventory kontrollieren --> dito
