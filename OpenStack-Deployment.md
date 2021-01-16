@@ -180,6 +180,8 @@ Um das Verbindungsproblem zu beheben kann man in /etc/network/interfaces __br-ex
 
 
 Dadurch die Änderungen kommt es nach der Konfiguration von OVS nicht mehr zu Verbindungsprobleme.
+
+<del>
 Jetzt bricht das Deployment jedoch leider bei dem Task:
 
     TASK [neutron : Running Neutron bootstrap container] ************************************************
@@ -302,3 +304,12 @@ __Lösungsansätze:__
     * 9.3 wirft einen anderen Fehler vorher, der den Deploymentprozess jedoch nicht zum Abbruch bringt und bricht dann mit dem selben Fehler ab
 * neutron-Role kontrollieren --> noch nichts gefunden, was den Fehler hätte auslösen können
 * inventory kontrollieren --> dito
+
+</del>
+
+__Lösung:__
+In global.yml muss explizit
+
+> config_strategy: "COPY_ALWAYS"
+
+angegeben werden, dann funktioniert das Deployment und läuft bis zum Ende durch.
