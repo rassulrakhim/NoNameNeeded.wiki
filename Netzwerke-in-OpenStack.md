@@ -27,6 +27,7 @@ Mögliche Tutorials (beide mit vielen hilfreichen Bildern): [[1]](https://www.it
 * Internal Network konfigurieren 1/2h
 * External Network konfigurieren 1/2h
 * Router hinzufügen 1/2h
-* Networking testen und debuggen 1h
+* Networking testen und debuggen 1-2h
 
---> insgesamt 5 Tasks mit einer Dauer von 3h --> M-Task
+--> insgesamt 5 Tasks mit einer Dauer von 3-4h --> M-Task
+--> verbundene User-Story: https://github.com/rassulrakhim/NoNameNeeded/issues/9
