@@ -4,6 +4,8 @@
 
 Die Einrichtung des Netzwerkzugriffs wurde von Alexander in drei Shellscripts automatisiert. Voraussetzung dafür, dass die durchlaufen ist, dass wally200 unser Controller-Node ist. __iptables-magic.sh__ muss dann auf wally200 ausgeführt werden und __create-ext-network.sh__ muss von einer Maschine, auf der die OpenStack CLI (evtl also lokal auf dem Deployment-Host mit Zugang zum VPN) ausgeführt werden.
 
+Als Vorbild für Netzwerke anderer Nutzer kann das admin-Netzwerk _admin-net_ genutzt werden, welches durch die Scripte erstellt wird. Die VMs müssen dann immer an das entsprechende Netzwerk des Nutzers gekoppelt sein. Für die ssh-Erreichbarkeit müssen floating-IPs alloziert werden, welche dann den entspechenden VMs zugewiesen werden. Als Vorbild-VM kann _TEST_ im admin-User genutzt werden.
+
 Zusätzlich können in einem neu aufgesetzten OpenStack-Deployment mit __import-images.sh__ Flavors und Images schnell wieder importiert werden.
 
 
