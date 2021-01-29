@@ -1,6 +1,13 @@
 # Netzwerke in OpenStack
 
-## Ablauf
+## Automatisierung via shell-Scripts
+
+Die Einrichtung des Netzwerkzugriffs wurde von Alexander in drei Shellscripts automatisiert. Voraussetzung dafür, dass die durchlaufen ist, dass wally200 unser Controller-Node ist. __iptables-magic.sh__ muss dann auf wally200 ausgeführt werden und __create-ext-network.sh__ muss von einer Maschine, auf der die OpenStack CLI (evtl also lokal auf dem Deployment-Host mit Zugang zum VPN) ausgeführt werden.
+
+Zusätzlich können in einem neu aufgesetzten OpenStack-Deployment mit __import-images.sh__ Flavors und Images schnell wieder importiert werden.
+
+
+## Ablauf bei Netzwerkkonfiguration in Horizon
 
 1. __SetUp Network Bridge__: sollte bei uns theroetisch schon durch die OpenStack-Installation geschehen sein. Mit 
 
@@ -21,15 +28,7 @@ Mögliche Tutorials (beide mit vielen hilfreichen Bildern): [[1]](https://www.it
 
 * rausfinden, welchen Networktypen wir nutzen müssen, siehe [hier](https://ask.openstack.org/en/question/51388/whats-the-difference-between-flat-gre-and-vlan-neutron-network-types/)
 
-## Tasks
-
-* Check Network Bridge  1/2h
-* Internal Network konfigurieren 1/2h
-* External Network konfigurieren 1/2h
-* Router hinzufügen 1/2h
-* Networking testen und debuggen 1-2h
-
 ***
 
-* insgesamt 5 Tasks mit einer Dauer von 3-4h --> M-Task
 * verbundene [User-Story](https://github.com/rassulrakhim/NoNameNeeded/issues/9)
+
