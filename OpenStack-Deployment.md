@@ -1,3 +1,12 @@
+# Deployment
+
+* Folge diesen Schritten: [Quick-Start-Guide] (https://docs.openstack.org/kolla-ansible/latest/user/quickstart.html)
+* Aber gib eine Version an: ```pip install "kolla-ansible==11.0.0"```
+* Und installiere außerdem: ```pip install python-openstackclient```
+* Benutze die Konfigurationsdateien aus dem Repository unter KollaAnsible_SetUp
+* führe keine ```kolla-ansible``` Kommandos selbst aus
+* Um das Deployment durchzuführen, ist nicht mehr notwendig, als im Ordner Bootstrap ```./bootstrap.sh <username>``` auszuführen
+
 # Network - SetUp
 
 Für OpenStack ist es nötig, dass das zweite Netzwerk-Interface der Server konfiguriert wird.
